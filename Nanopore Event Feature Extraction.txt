@@ -1,0 +1,215 @@
+Nanopore Event Feature Extraction
+Overview
+This Python script extracts statistical features from nanopore event signals for downstream machine learning analysis. It processes individual event files (.txt format) containing nanopore current blockade data and computes 11 distinct statistical features for each event.
+
+Features Extracted
+The tool calculates the following 11 statistical features for each nanopore event:
+
+max: Maximum blockade amplitude
+
+len: Event duration (number of samples)
+
+AUC: Area Under Curve (integrated blockade charge)
+
+kurt: Kurtosis (tailedness of distribution)
+
+skew: Skewness (asymmetry of distribution)
+
+std: Standard deviation (signal fluctuation intensity)
+
+num_critical_points: Number of local extrema
+
+FWHM: Full Width at Half Maximum
+
+FWHM_mean: Mean amplitude within FWHM region
+
+critical_value_ratio: Ratio of maximum to minimum critical amplitudes
+
+num_inflection_points: Number of inflection points
+
+Requirements
+Python 3.6+
+
+Required packages:
+
+numpy
+
+pandas
+
+scipy
+
+Installation
+bash
+# Install required packages
+pip install numpy pandas scipy
+Usage
+Basic Usage
+Place your nanopore event files (.txt format) in a directory
+
+Update the directory variable in the script to point to your data folder
+
+Run the script:
+
+bash
+python Events_Feature_extraction.py
+File Format Requirements
+Event files must be in .txt format
+
+Each file should contain a 1D array of current values
+
+Files are automatically sorted numerically based on embedded digits
+
+Example filename: event_001.txt, event_002.txt, etc.
+
+Customizing the Input Directory
+Modify line 8 in the script:
+
+python
+# Change this to your data directory
+directory = ('D:\pythonProject\CNN\dataset\trainingdataset\SA')
+Output
+Console Output
+The script displays the extracted features in a pandas DataFrame format:
+
+text
+                       max   len         AUC      kurt      skew       std  ...
+event_001.txt    125.4321   500  12345.6789  0.123456  0.987654  12.3456   ...
+event_002.txt    118.7654   480  11987.6543 -0.234567  0.876543  11.2345   ...
+...
+File Output
+The features are saved to feature.txt in the same directory as the input files:
+
+Tab-separated values (TSV format)
+
+Includes filename as index column
+
+UTF-8 encoding
+
+Algorithm Details
+Critical Points Detection
+Uses first derivative sign changes to identify local maxima and minima
+
+Helps characterize signal complexity and oscillations
+
+Inflection Points Detection
+Uses second derivative sign changes to identify curvature changes
+
+Useful for identifying transitions in signal shape
+
+Full Width at Half Maximum (FWHM)
+Calculates absolute values of the signal
+
+Identifies half-maximum amplitude level
+
+Determines width at half-maximum amplitude
+
+Computes mean amplitude within FWHM region
+
+Critical Value Ratio
+Ratio between maximum and minimum amplitudes at critical points
+
+Indicates signal symmetry and dynamic range
+
+Error Handling
+The script includes error handling for:
+
+Non-1D data arrays
+
+File loading errors
+
+Insufficient data points for FWHM calculation
+
+Division by zero in ratio calculations
+
+Example Workflow
+python
+# Example: Process multiple directories
+directories = [
+    'path/to/wildtype',
+    'path/to/mutant',
+    'path/to/control'
+]
+
+for dir_path in directories:
+    directory = dir_path
+    # Run feature extraction
+    # (would need to modify script to handle multiple outputs)
+Customization
+Adding New Features
+To add additional features, modify the feature extraction section:
+
+python
+# Example: Add mean and median features
+mean_value = np.mean(data)
+median_value = np.median(data)
+
+# Update results DataFrame columns and assignment
+Changing Output Format
+Modify the saving section:
+
+python
+# Save as CSV with comma separator
+results.to_csv(output_file_path, index_label='Filename')
+
+# Save as Excel
+results.to_excel(output_file_path.replace('.txt', '.xlsx'), index_label='Filename')
+Performance Considerations
+Processes files in numerical order
+
+Uses vectorized NumPy operations for efficiency
+
+Memory usage scales with number and size of event files
+
+For large datasets (>10,000 files), consider batch processing
+
+Troubleshooting
+Common Issues
+"Data is not a 1D array" error
+
+Ensure each .txt file contains a single column of values
+
+Check for header rows or additional columns
+
+"Error processing file" messages
+
+Verify file integrity and format
+
+Check for empty or corrupted files
+
+FWHM calculation returns 0
+
+Signal may not have clear peak structure
+
+Consider alternative feature extraction for such signals
+
+Debug Mode
+Add debug prints by modifying the processing loop:
+
+python
+for filename in sorted_file_list:
+    print(f"Processing: {filename}")
+    file_path = os.path.join(directory, filename)
+    # ... rest of processing
+Integration with Machine Learning Pipelines
+The extracted features can be directly used for:
+
+Training CNN or other ML models
+
+Statistical analysis and visualization
+
+Quality control and outlier detection
+
+Comparative analysis between sample types
+
+Citation
+If you use this feature extraction tool in your research, please consider citing relevant nanopore analysis papers and this tool's methodology.
+
+License
+This tool is provided for academic and research use. Modify and distribute as needed for non-commercial purposes.
+
+Contact
+For questions, bug reports, or feature requests:
+
+Create an issue on the GitHub repository
+
+Contact the developer via email
